@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
+import { getApiBaseUrl } from "@/lib/api";
 
 async function fetchLaptops() {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+    const baseUrl = getApiBaseUrl();
     const res = await fetch(`${baseUrl}/api/laptops`, { next: { revalidate: 60 } });
     if (!res.ok) return [];
     const data = await res.json();

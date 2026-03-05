@@ -1,4 +1,4 @@
-## LaptopShop
+## LaptopShop (Brothers Laptop Shop)
 
 Full‑stack laptop store built with:
 
@@ -6,7 +6,17 @@ Full‑stack laptop store built with:
 - Tailwind CSS for styling
 - Node.js API routes with MongoDB + Mongoose
 
-### 1. Configure environment variables
+---
+
+### Deploy (Vercel + MongoDB)
+
+To deploy the **frontend and API on Vercel** and use **MongoDB on Atlas or Railway**, follow the step-by-step guide:
+
+- **[DEPLOYMENT.md](./DEPLOYMENT.md)** – MongoDB setup, Vercel deploy, and env vars.
+
+---
+
+### 1. Configure environment variables (local)
 
 Create a `.env.local` file in the project root by copying the example:
 

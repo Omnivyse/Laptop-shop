@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
 
-// Use local MongoDB by default; set MONGODB_URI in .env.local for Atlas or other hosts
+// Use MONGODB_URI or Railway's MONGO_URL; default to local for development
 const MONGODB_URI =
-  process.env.MONGODB_URI || "mongodb://localhost:27017/laptop-shop";
+  process.env.MONGODB_URI ||
+  process.env.MONGO_URL ||
+  "mongodb://localhost:27017/laptop-shop";
 
 let cached = global.mongoose;
 

@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
 import { formatPrice } from "@/lib/format";
 import ProductGallery from "./Gallery";
+import { getApiBaseUrl } from "@/lib/api";
 
 async function fetchLaptop(id) {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+    const baseUrl = getApiBaseUrl();
     const res = await fetch(`${baseUrl}/api/laptops/${id}`, { cache: "no-store" });
     if (!res.ok) return null;
     const data = await res.json();
