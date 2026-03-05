@@ -1,64 +1,83 @@
+import HeroCarousel from "./HeroCarousel";
 import Image from "next/image";
+import Link from "next/link";
+import { formatPrice } from "@/lib/format";
 
-export default function Home() {
+async function fetchLaptops() {
+  try {
+    const baseUrl =
+      process.env.NEXT_PUBLIC_BASE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
+    const res = await fetch(`${baseUrl}/api/laptops`, {
+      next: { revalidate: 60 },
+    });
+
+    if (!res.ok) {
+      return [];
+    }
+
+    const data = await res.json();
+    return data.laptops || [];
+  } catch (error) {
+    console.error("Failed to load laptops", error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const laptops = await fetchLaptops();
+  const latestLaptops = [...laptops]
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 4);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-screen" style={{ background: "var(--color-bg)" }}>
+      <main className="container px-4 py-5 sm:py-8 space-y-8 sm:space-y-10">
+        <section className="animate-fade-in-up">
+          <HeroCarousel />
+        </section>
+
+        <section className="space-y-4 animate-fade-in-up animation-delay-150">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-semibold" style={{ color: "var(--color-text)" }}>Latest Laptops</span>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {latestLaptops.length === 0 ? (
+              <p className="col-span-full py-8 text-center text-sm" style={{ color: "var(--color-text-muted)" }}>
+                Одоогоор бүтээгдэхүүн байхгүй байна. Админ панелаас нэмнэ үү.
+              </p>
+            ) : (
+              latestLaptops.map((laptop) => (
+                <Link
+                  key={laptop._id || laptop.name}
+                  href={laptop._id ? `/products/${laptop._id}` : "/products"}
+                  className="block"
+                >
+                  <article className="card card-hover cursor-pointer group">
+                    <div
+                      className="relative mb-3 h-32 w-full overflow-hidden rounded-xl"
+                      style={{ background: "color-mix(in srgb, var(--color-brand) 10%, #fff)" }}
+                    >
+                      <Image
+                        src={laptop.image || "/Logo.jpg"}
+                        alt={laptop.name}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                      />
+                    </div>
+                    <h3 className="text-sm font-semibold" style={{ color: "var(--color-text)" }}>{laptop.name}</h3>
+                    <p className="mt-1 text-xs" style={{ color: "var(--color-text-muted)" }}>{laptop.brand}</p>
+                    <p className="mt-2 text-base font-semibold" style={{ color: "var(--color-brand)" }}>{formatPrice(laptop.price)}</p>
+                  </article>
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
       </main>
     </div>
   );
